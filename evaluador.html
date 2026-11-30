@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Evaluador de Criticidad de Puestos | Metodología Hay Group / Korn Ferry</title>
+  <title>Evaluador de Criticidad de Puestos | SAFRESCO</title>
   <style>
     :root {
       --bg: #f3f7f4;
       --card: #ffffff;
       --primary: #0f5c2e;
       --primary-light: #197a40;
-      --accent: #eab308;
+      --accent: #ca8a04;
+      --gold: #facc15;
       --border: #d5e2d9;
       --text: #16241b;
       --muted: #556b5d;
@@ -26,16 +27,23 @@
     header {
       background: linear-gradient(135deg, var(--primary), var(--primary-light));
       color: #fff;
-      padding: 18px 24px;
+      padding: 16px 24px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      box-shadow: 0 2px 8px rgba(15, 41, 66, 0.15);
+      gap: 14px;
+      box-shadow: 0 2px 8px rgba(15, 92, 46, 0.18);
+      border-bottom: 3px solid var(--gold);
     }
     header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
-    header p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.88; }
+    header p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.92; }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-left: auto;
+    }
     .user-badge {
       background: rgba(255,255,255,0.14);
       border: 1px solid rgba(255,255,255,0.28);
@@ -45,6 +53,21 @@
       display: flex;
       align-items: center;
       gap: 12px;
+    }
+    .brand-logo-box {
+      background: #ffffff;
+      padding: 6px 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+    .brand-logo-box img {
+      height: 44px;
+      width: auto;
+      display: block;
+      object-fit: contain;
     }
     .container {
       max-width: 1220px;
@@ -56,7 +79,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 22px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 2px 8px rgba(15, 92, 46, 0.04);
       margin-bottom: 20px;
     }
     .card h2 {
@@ -91,8 +114,8 @@
       color: var(--text);
     }
     input[readonly], select:disabled {
-      background: #f1f5f9;
-      color: #475569;
+      background: #f1f5f3;
+      color: #4b6053;
       cursor: not-allowed;
     }
     .grid-3 {
@@ -109,9 +132,9 @@
     @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
 
     .guide-banner {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #14532d;
       border-radius: 10px;
       padding: 11px 14px;
       font-size: 0.85rem;
@@ -121,9 +144,9 @@
       gap: 10px;
     }
     .guide-banner.warn {
-      background: #fffbeb;
-      border-color: #fde68a;
-      color: #92400e;
+      background: #fefce8;
+      border-color: #fde047;
+      color: #854d0e;
     }
     .guide-banner.edit-mode {
       background: #fef2f2;
@@ -142,7 +165,7 @@
       border-radius: 10px;
       padding: 14px;
       margin-bottom: 14px;
-      background: #fafbfd;
+      background: #f9fcfa;
     }
     .factor-header {
       display: flex;
@@ -153,11 +176,11 @@
     .factor-title { font-weight: 700; font-size: 0.93rem; color: var(--primary); }
     .factor-weight {
       font-size: 0.76rem;
-      background: #e0f2fe;
-      color: #0369a1;
+      background: #fef9c3;
+      color: #854d0e;
       padding: 2px 8px;
       border-radius: 999px;
-      font-weight: 600;
+      font-weight: 700;
     }
     .scale-buttons {
       display: grid;
@@ -175,14 +198,14 @@
       transition: all 0.15s;
       color: var(--text);
     }
-    .scale-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .scale-btn:hover:not(:disabled) { border-color: var(--primary); }
     .scale-btn.active {
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
     }
     .scale-btn:disabled {
-      background: #f1f5f9;
+      background: #f1f5f3;
       color: #94a3b8;
       cursor: not-allowed;
     }
@@ -222,22 +245,20 @@
       cursor: pointer;
     }
 
-    /* Matriz 2x2 */
     .matrix-sub {
       font-size: 0.8rem;
       color: var(--muted);
       font-weight: 500;
     }
     .matrix-frame {
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      background: #f8fafc;
+      background: #f8faf9;
     }
 
-    /* Cuadro Informativo de Diagnóstico */
     .diag-card {
-      border: 1px solid #dce3ec;
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px;
       background: #ffffff;
@@ -308,8 +329,8 @@
       margin-bottom: 14px;
     }
     .score-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: #f8faf9;
+      border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 12px;
       font-size: 0.82rem;
@@ -323,12 +344,12 @@
       border-radius: 999px;
       font-size: 0.75rem;
       font-weight: 700;
-      background: #e0f2fe;
-      color: #0369a1;
+      background: #dcfce7;
+      color: #14532d;
     }
     .status-tag.updated {
-      background: #fef3c7;
-      color: #92400e;
+      background: #fef9c3;
+      color: #854d0e;
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
@@ -337,7 +358,7 @@
       border-bottom: 1px solid var(--border);
       text-align: left;
     }
-    th { background: #f8fafc; color: var(--primary); font-weight: 700; }
+    th { background: #f3f7f4; color: var(--primary); font-weight: 700; }
     .alert {
       padding: 11px 14px;
       border-radius: 8px;
@@ -357,12 +378,17 @@
     <h1>Evaluador de Puestos Críticos</h1>
     <p>Metodología Hay Group / Korn Ferry &bull; Matriz de Posicionamiento 2&times;2</p>
   </div>
-  <div id="headerUserBox" class="user-badge hidden">
-    <div>
-      <strong id="hdrNombreJefe">-</strong><br>
-      <span id="hdrPuestoArea" style="opacity:0.85;font-size:0.78rem;">-</span>
+  <div class="header-right">
+    <div id="headerUserBox" class="user-badge hidden">
+      <div>
+        <strong id="hdrNombreJefe">-</strong><br>
+        <span id="hdrPuestoArea" style="opacity:0.88;font-size:0.78rem;">-</span>
+      </div>
+      <button class="btn-danger-sm" onclick="logout()">Cerrar sesión</button>
     </div>
-    <button class="btn-danger-sm" onclick="logout()">Cerrar sesión</button>
+    <div class="brand-logo-box">
+      <img src="./logo-safresco.png" alt="Logo SAFRESCO" />
+    </div>
   </div>
 </header>
 
@@ -439,10 +465,10 @@
         <span id="badgeModoEvaluacion" class="status-tag">Bloqueado hasta elegir persona</span>
       </h2>
 
-      <h3 style="font-size:0.94rem;color:#0f2942;margin:0 0 10px;">Eje A: Valor e Impacto del Puesto</h3>
+      <h3 style="font-size:0.94rem;color:var(--primary);margin:0 0 10px;">Eje A: Valor e Impacto del Puesto</h3>
       <div id="factoresEjeA"></div>
 
-      <h3 style="font-size:0.94rem;color:#0f2942;margin:18px 0 10px;">Eje B: Riesgo y Escasez de Talento</h3>
+      <h3 style="font-size:0.94rem;color:var(--primary);margin:18px 0 10px;">Eje B: Riesgo y Escasez de Talento</h3>
       <div id="factoresEjeB"></div>
     </div>
 
@@ -456,40 +482,31 @@
 
         <div class="matrix-frame">
           <svg id="matrizSvg" viewBox="0 0 420 390" style="width:100%;height:auto;display:block;">
-            <!-- 3. PUESTO CLAVE (Arriba Izquierda: Y >= 3.5, X < 3.5) -->
             <rect x="75" y="25" width="200" height="112.5" fill="#eef2ff" />
-            <!-- 1. CRÍTICO ESTRATÉGICO (Arriba Derecha: Y >= 3.5, X >= 3.5) -->
             <rect x="275" y="25" width="120" height="112.5" fill="#fdf2f2" />
-            <!-- 4. ESTÁNDAR / SOPORTE (Abajo Izquierda: Y < 3.5, X < 3.5) -->
-            <rect x="75" y="137.5" width="200" height="187.5" fill="#f8fafc" />
-            <!-- 2. CRÍTICO OPERATIVO (Abajo Derecha: Y < 3.5, X >= 3.5) -->
+            <rect x="75" y="137.5" width="200" height="187.5" fill="#f0fdf4" />
             <rect x="275" y="137.5" width="120" height="187.5" fill="#fefce8" />
 
-            <!-- Borde exterior -->
             <rect x="75" y="25" width="320" height="300" fill="none" stroke="#334155" stroke-width="1.2" />
 
-            <!-- Líneas divisorias de cuadrantes (corte 3.5) -->
             <line x1="275" y1="25" x2="275" y2="325" stroke="#475569" stroke-width="1.5" stroke-dasharray="6,4" />
             <line x1="75" y1="137.5" x2="395" y2="137.5" stroke="#475569" stroke-width="1.5" stroke-dasharray="6,4" />
 
-            <!-- Títulos de cuadrantes -->
             <text x="88" y="47" font-size="11.5" font-weight="800" fill="#4338ca">3. PUESTO CLAVE</text>
             <text x="88" y="63" font-size="10.5" font-weight="500" fill="#6366f1">Alto valor / Mercado disponible</text>
 
             <text x="285" y="47" font-size="11.5" font-weight="800" fill="#b91c1c">1. CRÍTICO ESTRATÉGICO</text>
             <text x="285" y="63" font-size="10.5" font-weight="500" fill="#dc2626">Prioridad máxima</text>
 
-            <text x="88" y="294" font-size="11.5" font-weight="800" fill="#334155">4. ESTÁNDAR / SOPORTE</text>
-            <text x="88" y="310" font-size="10.5" font-weight="500" fill="#64748b">Gestión regular de RR.HH.</text>
+            <text x="88" y="294" font-size="11.5" font-weight="800" fill="#14532d">4. ESTÁNDAR / SOPORTE</text>
+            <text x="88" y="310" font-size="10.5" font-weight="500" fill="#15803d">Gestión regular de RR.HH.</text>
 
             <text x="285" y="294" font-size="11.5" font-weight="800" fill="#b45309">2. CRÍTICO OPERATIVO</text>
             <text x="285" y="310" font-size="10.5" font-weight="500" fill="#d97706">Cuello de botella técnico</text>
 
-            <!-- Líneas punteadas de proyección hacia los ejes -->
             <line id="guiaHorizontal" x1="75" y1="175" x2="235" y2="175" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3" />
             <line id="guiaVertical" x1="235" y1="175" x2="235" y2="325" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3" />
 
-            <!-- Etiquetas numéricas Eje Y -->
             <text x="66" y="30" font-size="11" fill="#64748b" text-anchor="end">5.0</text>
             <text x="66" y="100" font-size="11" fill="#64748b" text-anchor="end">4.0</text>
             <text x="66" y="141" font-size="11.5" font-weight="800" fill="#0f172a" text-anchor="end">3.5</text>
@@ -497,7 +514,6 @@
             <text x="66" y="250" font-size="11" fill="#64748b" text-anchor="end">2.0</text>
             <text x="66" y="325" font-size="11" fill="#64748b" text-anchor="end">1.0</text>
 
-            <!-- Etiquetas numéricas Eje X -->
             <text x="75" y="342" font-size="11" fill="#64748b" text-anchor="middle">1.0</text>
             <text x="155" y="342" font-size="11" fill="#64748b" text-anchor="middle">2.0</text>
             <text x="235" y="342" font-size="11" fill="#64748b" text-anchor="middle">3.0</text>
@@ -505,22 +521,18 @@
             <text x="315" y="342" font-size="11" fill="#64748b" text-anchor="middle">4.0</text>
             <text x="395" y="342" font-size="11" fill="#64748b" text-anchor="middle">5.0</text>
 
-            <!-- Títulos de ejes -->
             <text x="235" y="374" font-size="12" font-weight="800" fill="#0f172a" text-anchor="middle">Eje B: Riesgo y Escasez de Talento &rarr;</text>
             <text x="22" y="175" font-size="12" font-weight="800" fill="#0f172a" text-anchor="middle" transform="rotate(-90, 22, 175)">Eje A: Valor e Impacto del Puesto &rarr;</text>
 
-            <!-- Punto actual -->
             <circle id="puntoMatriz" cx="235" cy="175" r="9" fill="#0f5c2e" stroke="#ffffff" stroke-width="3" />
 
-            <!-- Pill flotante de coordenadas -->
             <g id="badgeCoords" transform="translate(235, 145)">
-              <rect x="-36" y="-13" width="72" height="22" rx="11" fill="#0f172a" />
+              <rect x="-36" y="-13" width="72" height="22" rx="11" fill="#0f5c2e" />
               <text id="textoCoords" x="0" y="2" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">(3.0, 3.0)</text>
             </g>
           </svg>
         </div>
 
-        <!-- CUADRO INFORMATIVO DE DIAGNÓSTICO Y PLAN DE ACCIÓN -->
         <div id="diagCard" class="diag-card">
           <div class="diag-top">
             <span id="diagPill" class="diag-pill">4. PUESTO ESTÁNDAR / SOPORTE</span>
@@ -560,7 +572,6 @@
     </div>
   </div>
 
-  <!-- TABLA COMPARATIVA / HISTORIAL DE SESIÓN -->
   <div class="card">
     <h2>Evaluaciones Registradas / Editadas (<span id="countSesion">0</span>)</h2>
     <div style="overflow-x:auto;">
@@ -670,8 +681,8 @@
     },
     estandarSoporte: {
       categoria: "4. PUESTO ESTÁNDAR / SOPORTE",
-      pillBg: "#e2e8f0", pillColor: "#334155",
-      iconBg: "#f1f5f9", iconColor: "#334155", icon: "✓",
+      pillBg: "#dcfce7", pillColor: "#14532d",
+      iconBg: "#dcfce7", iconColor: "#14532d", icon: "✓",
       titulo: "Gestión Estándar y Eficiencia Operativa",
       desc: "El puesto presenta un impacto estructural moderado/bajo y cuenta con suficiente oferta en el mercado laboral o facilidad de reemplazo interno.",
       plan: "Mantener procesos regulares de selección, capacitación estándar y evaluación periódica del desempeño."
@@ -857,15 +868,12 @@
               esTodas || normalizarClave(r.Area) === areaUser
             );
           }
-        } catch (_) {
-          // Si falla el dashboard secundario, se mantiene lo obtenido en obtener_personas
-        }
+        } catch (_) {}
       }
 
       const normalizadas = previasRaw.map(r => normalizarRegistroEvaluacion(r, "Registrado"));
       normalizadas.forEach(reg => registrarEvaluacionEnMapa(reg));
 
-      // Mostrar en la tabla las evaluaciones previas correspondientes a las personas asignadas o del área
       const personasAsignadasIds = new Set(personasList.map(p => normalizarClave(p.idPersona)).filter(Boolean));
       const personasAsignadasNombres = new Set(personasList.map(p => normalizarClave(p.nombreCompleto)).filter(Boolean));
 
