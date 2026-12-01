@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard KPI - Puestos Críticos | Metodología Hay Group / Korn Ferry</title>
+  <title>Dashboard KPI - Puestos Críticos | SAFRESCO</title>
   <style>
     :root {
       --bg: #f3f7f4;
       --card: #ffffff;
       --primary: #0f5c2e;
       --primary-light: #197a40;
-      --accent: #eab308;
+      --accent: #ca8a04;
+      --gold: #facc15;
       --border: #d5e2d9;
       --text: #16241b;
       --muted: #556b5d;
@@ -25,16 +26,23 @@
     header {
       background: linear-gradient(135deg, var(--primary), var(--primary-light));
       color: #fff;
-      padding: 18px 24px;
+      padding: 16px 24px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      box-shadow: 0 2px 8px rgba(15, 41, 66, 0.18);
+      gap: 14px;
+      box-shadow: 0 2px 8px rgba(15, 92, 46, 0.18);
+      border-bottom: 3px solid var(--gold);
     }
-    header h1 { margin: 0; font-size: 1.25rem; }
-    header p { margin: 2px 0 0; font-size: 0.84rem; opacity: 0.88; }
+    header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+    header p { margin: 2px 0 0; font-size: 0.84rem; opacity: 0.92; }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-left: auto;
+    }
     .user-badge {
       background: rgba(255,255,255,0.14);
       border: 1px solid rgba(255,255,255,0.28);
@@ -45,20 +53,35 @@
       align-items: center;
       gap: 12px;
     }
+    .brand-logo-box {
+      background: #ffffff;
+      padding: 6px 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+    .brand-logo-box img {
+      height: 44px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
     .container { max-width: 1280px; margin: 22px auto; padding: 0 16px 40px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 20px;
       margin-bottom: 20px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 6px rgba(15, 92, 46, 0.04);
     }
     .card h2 {
       margin: 0 0 14px;
       font-size: 1.05rem;
       color: var(--primary);
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--border);
       padding-bottom: 8px;
     }
     .login-box { max-width: 440px; margin: 48px auto; }
@@ -71,12 +94,13 @@
       border-radius: 8px;
       font-size: 0.9rem;
       background: #fff;
+      color: var(--text);
     }
     .btn {
       padding: 9px 14px;
       border-radius: 8px;
       border: none;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.88rem;
       cursor: pointer;
     }
@@ -140,8 +164,8 @@
       display: flex;
     }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-    th { background: #f8fafc; color: var(--primary); font-weight: 700; position: sticky; top: 0; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f3f7f4; color: var(--primary); font-weight: 700; position: sticky; top: 0; }
     .badge {
       padding: 3px 8px;
       border-radius: 999px;
@@ -165,12 +189,17 @@
     <h1>Dashboard Consolidado de Criticidad de Puestos</h1>
     <p>Panel Gerencial de KPIs &bull; Metodología Hay Group / Korn Ferry</p>
   </div>
-  <div id="headerUserBox" class="user-badge hidden">
-    <div>
-      <strong id="hdrUser">-</strong><br>
-      <span id="hdrScope" style="opacity:0.85;font-size:0.78rem;">-</span>
+  <div class="header-right">
+    <div id="headerUserBox" class="user-badge hidden">
+      <div>
+        <strong id="hdrUser">-</strong><br>
+        <span id="hdrScope" style="opacity:0.88;font-size:0.78rem;">-</span>
+      </div>
+      <button class="btn-danger-sm" onclick="logout()">Cerrar sesión</button>
     </div>
-    <button class="btn-danger-sm" onclick="logout()">Cerrar sesión</button>
+    <div class="brand-logo-box">
+      <img src="./logo-safresco.png" alt="Logo SAFRESCO" />
+    </div>
   </div>
 </header>
 
@@ -199,7 +228,6 @@
 <div id="appView" class="container hidden">
   <div id="appAlert" class="alert alert-error"></div>
 
-  <!-- FILTROS Y ACCIONES -->
   <div class="card">
     <div class="filters-bar">
       <div>
@@ -212,6 +240,10 @@
         <label for="filtroCategoria">Filtrar por Categoría</label>
         <select id="filtroCategoria" onchange="aplicarFiltros()">
           <option value="TODAS">Todas las categorías</option>
+          <option value="1. CRÍTICO ESTRATÉGICO">1. CRÍTICO ESTRATÉGICO</option>
+          <option value="2. CRÍTICO OPERATIVO">2. CRÍTICO OPERATIVO</option>
+          <option value="3. PUESTO CLAVE">3. PUESTO CLAVE</option>
+          <option value="4. PUESTO ESTÁNDAR / SOPORTE">4. PUESTO ESTÁNDAR / SOPORTE</option>
           <option value="Puesto Crítico">Puesto Crítico</option>
           <option value="Puesto Estratégico">Puesto Estratégico</option>
           <option value="Puesto Vulnerable">Puesto Vulnerable</option>
@@ -229,7 +261,6 @@
     </div>
   </div>
 
-  <!-- TARJETAS KPI -->
   <div class="kpi-grid">
     <div class="kpi-card">
       <span>Total Evaluaciones</span>
@@ -237,47 +268,46 @@
       <small id="kpiAreasCount">0 áreas reportando</small>
     </div>
     <div class="kpi-card critico">
-      <span>Puestos Críticos</span>
+      <span>Críticos / Prioridad Máxima</span>
       <strong id="kpiCriticos">0</strong>
       <small id="kpiCriticosPct">0% del total</small>
     </div>
     <div class="kpi-card estrategico">
-      <span>Puestos Estratégicos</span>
+      <span>Crítico Operativo / Estratégico</span>
       <strong id="kpiEstrategicos">0</strong>
       <small id="kpiEstrategicosPct">0% del total</small>
     </div>
     <div class="kpi-card vulnerable">
-      <span>Puestos Vulnerables</span>
+      <span>Puesto Clave / Vulnerable</span>
       <strong id="kpiVulnerables">0</strong>
       <small id="kpiVulnerablesPct">0% del total</small>
     </div>
     <div class="kpi-card operativo">
-      <span>Operativos Estándar</span>
+      <span>Estándar / Soporte</span>
       <strong id="kpiOperativos">0</strong>
       <small id="kpiOperativosPct">0% del total</small>
     </div>
   </div>
 
-  <!-- MATRIZ Y DESGLOSE POR ÁREA -->
   <div class="grid-charts">
     <div class="card">
       <h2>Mapa de Dispersión (Matriz 2&times;2)</h2>
       <svg id="matrizDashboardSvg" viewBox="0 0 360 320" style="width:100%;max-width:420px;display:block;margin:0 auto;">
-        <rect x="50" y="20" width="175" height="105" fill="#fef3c7" stroke="#cbd5e1" />
-        <rect x="225" y="20" width="105" height="105" fill="#fee2e2" stroke="#cbd5e1" />
-        <rect x="50" y="125" width="175" height="175" fill="#dcfce7" stroke="#cbd5e1" />
-        <rect x="225" y="125" width="105" height="175" fill="#dbeafe" stroke="#cbd5e1" />
+        <rect x="50" y="20" width="175" height="105" fill="#eef2ff" stroke="#cbd5e1" />
+        <rect x="225" y="20" width="105" height="105" fill="#fdf2f2" stroke="#cbd5e1" />
+        <rect x="50" y="125" width="175" height="175" fill="#f0fdf4" stroke="#cbd5e1" />
+        <rect x="225" y="125" width="105" height="175" fill="#fefce8" stroke="#cbd5e1" />
 
-        <text x="137" y="38" font-size="9.5" font-weight="bold" fill="#92400e" text-anchor="middle">ESTRATÉGICOS</text>
-        <text x="277" y="38" font-size="9.5" font-weight="bold" fill="#991b1b" text-anchor="middle">CRÍTICOS</text>
-        <text x="137" y="290" font-size="9.5" font-weight="bold" fill="#166534" text-anchor="middle">OPERATIVOS</text>
-        <text x="277" y="290" font-size="9.5" font-weight="bold" fill="#1e40af" text-anchor="middle">VULNERABLES</text>
+        <text x="137" y="38" font-size="9.5" font-weight="bold" fill="#4338ca" text-anchor="middle">3. PUESTO CLAVE</text>
+        <text x="277" y="38" font-size="9.5" font-weight="bold" fill="#b91c1c" text-anchor="middle">1. CRÍTICO ESTRATÉGICO</text>
+        <text x="137" y="290" font-size="9.5" font-weight="bold" fill="#14532d" text-anchor="middle">4. ESTÁNDAR / SOPORTE</text>
+        <text x="277" y="290" font-size="9.5" font-weight="bold" fill="#b45309" text-anchor="middle">2. CRÍTICO OPERATIVO</text>
 
         <line x1="225" y1="20" x2="225" y2="300" stroke="#64748b" stroke-dasharray="4" />
         <line x1="50" y1="125" x2="330" y2="125" stroke="#64748b" stroke-dasharray="4" />
 
-        <text x="190" y="315" font-size="10.5" font-weight="bold" fill="#1e293b" text-anchor="middle">Eje B: Riesgo y Escasez (1.0 &rarr; 5.0)</text>
-        <text x="15" y="160" font-size="10.5" font-weight="bold" fill="#1e293b" text-anchor="middle" transform="rotate(-90, 15, 160)">Eje A: Valor e Impacto (1.0 &rarr; 5.0)</text>
+        <text x="190" y="315" font-size="10.5" font-weight="bold" fill="#16241b" text-anchor="middle">Eje B: Riesgo y Escasez (1.0 &rarr; 5.0)</text>
+        <text x="15" y="160" font-size="10.5" font-weight="bold" fill="#16241b" text-anchor="middle" transform="rotate(-90, 15, 160)">Eje A: Valor e Impacto (1.0 &rarr; 5.0)</text>
 
         <g id="puntosGroup"></g>
       </svg>
@@ -289,7 +319,6 @@
     </div>
   </div>
 
-  <!-- TABLA DETALLADA -->
   <div class="card">
     <h2>Detalle Consolidado de Evaluaciones (<span id="tablaCount">0</span>)</h2>
     <div style="overflow-x:auto;max-height:460px;">
@@ -314,6 +343,7 @@
 
 <script>
   const AREAS_OFICIALES = [
+    "Recursos Humanos",
     "Recursos Humanos y SSOMA",
     "Finanzas",
     "Logística",
@@ -409,6 +439,20 @@
     }
   }
 
+  function grupoCategoria(cat) {
+    const c = String(cat || "").trim().toLowerCase();
+    if (c.includes("crítico estratégico") || c.includes("critico estrategico") || c === "puesto crítico" || c === "puesto critico") {
+      return "critico";
+    }
+    if (c.includes("crítico operativo") || c.includes("critico operativo") || c.includes("estratégico") || c.includes("estrategico")) {
+      return "estrategico";
+    }
+    if (c.includes("puesto clave") || c.includes("vulnerable")) {
+      return "vulnerable";
+    }
+    return "operativo";
+  }
+
   async function cargarDatosDashboard() {
     document.getElementById("appAlert").style.display = "none";
     try {
@@ -420,12 +464,18 @@
 
       allRegistros = resp.registros || [];
 
-      // Si el usuario tiene un área específica distinta de TODAS, restringir vista
       const areaUser = (sessionData.areaAsignada || "TODAS").trim();
       if (areaUser.toUpperCase() !== "TODAS") {
         allRegistros = allRegistros.filter(r => String(r.Area).trim().toLowerCase() === areaUser.toLowerCase());
-        document.getElementById("filtroArea").value = areaUser;
-        document.getElementById("filtroArea").disabled = true;
+        const selArea = document.getElementById("filtroArea");
+        if (!Array.from(selArea.options).some(o => o.value.toLowerCase() === areaUser.toLowerCase())) {
+          const opt = document.createElement("option");
+          opt.value = areaUser;
+          opt.textContent = areaUser;
+          selArea.appendChild(opt);
+        }
+        selArea.value = areaUser;
+        selArea.disabled = true;
       }
 
       aplicarFiltros();
@@ -457,11 +507,11 @@
 
   function renderKPIs() {
     const total = filteredRegistros.length;
-    const crit = filteredRegistros.filter(r => r.Categoria === "Puesto Crítico").length;
-    const est = filteredRegistros.filter(r => r.Categoria === "Puesto Estratégico").length;
-    const vuln = filteredRegistros.filter(r => r.Categoria === "Puesto Vulnerable").length;
-    const oper = filteredRegistros.filter(r => r.Categoria === "Puesto Operativo Estándar").length;
-    const areasUnicas = new Set(filteredRegistros.map(r => r.Area)).size;
+    const crit = filteredRegistros.filter(r => grupoCategoria(r.Categoria) === "critico").length;
+    const est = filteredRegistros.filter(r => grupoCategoria(r.Categoria) === "estrategico").length;
+    const vuln = filteredRegistros.filter(r => grupoCategoria(r.Categoria) === "vulnerable").length;
+    const oper = filteredRegistros.filter(r => grupoCategoria(r.Categoria) === "operativo").length;
+    const areasUnicas = new Set(filteredRegistros.map(r => r.Area).filter(Boolean)).size;
 
     const pct = n => total ? ((n / total) * 100).toFixed(1) + "%" : "0%";
 
@@ -487,10 +537,11 @@
       const cx = 50 + ((ejeB - 1) / 4) * 280;
       const cy = 300 - ((ejeA - 1) / 4) * 280;
 
-      let color = "#166534";
-      if (r.Categoria === "Puesto Crítico") color = "#dc2626";
-      else if (r.Categoria === "Puesto Estratégico") color = "#d97706";
-      else if (r.Categoria === "Puesto Vulnerable") color = "#2563eb";
+      const grp = grupoCategoria(r.Categoria);
+      let color = "#059669";
+      if (grp === "critico") color = "#dc2626";
+      else if (grp === "estrategico") color = "#d97706";
+      else if (grp === "vulnerable") color = "#2563eb";
 
       const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       circle.setAttribute("cx", cx);
@@ -511,13 +562,20 @@
     const cont = document.getElementById("desgloseAreas");
     cont.innerHTML = "";
 
-    AREAS_OFICIALES.forEach(area => {
+    const areasDinamicas = Array.from(new Set([
+      ...AREAS_OFICIALES,
+      ...allRegistros.map(r => String(r.Area || "").trim()).filter(Boolean)
+    ]));
+
+    areasDinamicas.forEach(area => {
       const items = allRegistros.filter(r => String(r.Area).trim() === area);
       const total = items.length;
-      const crit = items.filter(r => r.Categoria === "Puesto Crítico").length;
-      const est = items.filter(r => r.Categoria === "Puesto Estratégico").length;
-      const vuln = items.filter(r => r.Categoria === "Puesto Vulnerable").length;
-      const oper = items.filter(r => r.Categoria === "Puesto Operativo Estándar").length;
+      if (total === 0 && !AREAS_OFICIALES.slice(1).includes(area)) return;
+
+      const crit = items.filter(r => grupoCategoria(r.Categoria) === "critico").length;
+      const est = items.filter(r => grupoCategoria(r.Categoria) === "estrategico").length;
+      const vuln = items.filter(r => grupoCategoria(r.Categoria) === "vulnerable").length;
+      const oper = items.filter(r => grupoCategoria(r.Categoria) === "operativo").length;
 
       const w = n => total ? (n / total) * 100 : 0;
 
@@ -530,9 +588,9 @@
         </div>
         <div class="progress-bar">
           <div style="width:${w(crit)}%;background:#dc2626;" title="Críticos: ${crit}"></div>
-          <div style="width:${w(est)}%;background:#d97706;" title="Estratégicos: ${est}"></div>
-          <div style="width:${w(vuln)}%;background:#2563eb;" title="Vulnerables: ${vuln}"></div>
-          <div style="width:${w(oper)}%;background:#059669;" title="Operativos: ${oper}"></div>
+          <div style="width:${w(est)}%;background:#d97706;" title="Crítico Operativo: ${est}"></div>
+          <div style="width:${w(vuln)}%;background:#2563eb;" title="Puesto Clave: ${vuln}"></div>
+          <div style="width:${w(oper)}%;background:#059669;" title="Estándar / Soporte: ${oper}"></div>
         </div>
       `;
       cont.appendChild(row);
@@ -549,10 +607,11 @@
     }
 
     tbody.innerHTML = filteredRegistros.map(r => {
+      const grp = grupoCategoria(r.Categoria);
       let badgeClass = "b-operativo";
-      if (r.Categoria === "Puesto Crítico") badgeClass = "b-critico";
-      else if (r.Categoria === "Puesto Estratégico") badgeClass = "b-estrategico";
-      else if (r.Categoria === "Puesto Vulnerable") badgeClass = "b-vulnerable";
+      if (grp === "critico") badgeClass = "b-critico";
+      else if (grp === "estrategico") badgeClass = "b-estrategico";
+      else if (grp === "vulnerable") badgeClass = "b-vulnerable";
 
       return `
         <tr>
@@ -577,7 +636,7 @@
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "Consolidado_Puestos_Criticos_KPI.csv";
+    a.download = "Consolidado_Puestos_Criticos_SAFRESCO.csv";
     a.click();
   }
 
