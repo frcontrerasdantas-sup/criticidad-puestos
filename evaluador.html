@@ -113,7 +113,7 @@
       background: #fff;
       color: var(--text);
     }
-    input[readonly], select:disabled {
+    input[readonly], select:disabled, input:disabled {
       background: #f1f5f3;
       color: #4b6053;
       cursor: not-allowed;
@@ -418,12 +418,12 @@
   <div id="appAlert" class="alert"></div>
 
   <div class="card">
-    <h2>1. Datos del Evaluador y Selección Obligatoria de Persona</h2>
+    <h2>1. Datos del Evaluador y Selección Obligatoria de Puesto</h2>
 
     <div id="flujoBanner" class="guide-banner warn">
       <span>⚠️</span>
       <div>
-        <strong>Paso 1 obligatorio:</strong> Selecciona primero a la <strong>Persona a Evaluar</strong> en el desplegable para habilitar los botones de puntuación. Solo se permite <strong>una evaluación por persona</strong>; si ya fue evaluada, podrás editar su registro existente sin duplicarlo.
+        <strong>Paso 1 obligatorio:</strong> Selecciona primero el <strong>Puesto a Evaluar</strong> en el filtro para habilitar los botones de puntuación. Solo se permite <strong>una evaluación por puesto</strong>; si el puesto ya fue evaluado, podrás editar su registro existente sin duplicarlo.
       </div>
     </div>
 
@@ -441,18 +441,18 @@
         <input type="text" id="evalArea" readonly />
       </div>
       <div class="form-group">
-        <label for="selectPersona">Persona a Evaluar * (Obligatorio primero)</label>
-        <select id="selectPersona" onchange="onSelectPersona()">
-          <option value="">Cargando personas asignadas...</option>
+        <label for="selectPuesto">Puesto a Evaluar * (Obligatorio primero)</label>
+        <select id="selectPuesto" onchange="onSelectPuesto()">
+          <option value="">Cargando puestos asignados...</option>
         </select>
       </div>
       <div class="form-group">
-        <label for="evalPuestoPersona">Puesto / Cargo a Evaluar *</label>
-        <input type="text" id="evalPuestoPersona" placeholder="Se autocompleta al elegir persona" disabled />
+        <label for="evalPuestoDetalle">Denominación del Puesto Evaluado</label>
+        <input type="text" id="evalPuestoDetalle" readonly placeholder="Se completa al elegir puesto" />
       </div>
       <div class="form-group">
-        <label>ID Persona / Estado de Evaluación</label>
-        <input type="text" id="evalIdPersona" readonly placeholder="Selecciona una persona" />
+        <label>Estado de Evaluación del Puesto</label>
+        <input type="text" id="evalEstadoPuesto" readonly placeholder="Selecciona un puesto" />
       </div>
     </div>
   </div>
@@ -462,7 +462,7 @@
     <div id="factoresCard" class="card locked-zone">
       <h2>
         <span>2. Evaluación por Factores (Escala 1.0 a 5.0)</span>
-        <span id="badgeModoEvaluacion" class="status-tag">Bloqueado hasta elegir persona</span>
+        <span id="badgeModoEvaluacion" class="status-tag">Bloqueado hasta elegir puesto</span>
       </h2>
 
       <h3 style="font-size:0.94rem;color:var(--primary);margin:0 0 10px;">Eje A: Valor e Impacto del Puesto</h3>
@@ -558,7 +558,7 @@
 
           <div style="display:flex;flex-direction:column;gap:8px;">
             <button id="btnGuardar" class="btn btn-primary" style="width:100%;" disabled onclick="guardarEvaluacion()">
-              Selecciona una persona para habilitar el guardado
+              Selecciona un puesto para habilitar el guardado
             </button>
             <button id="btnCancelarSeleccion" class="btn btn-outline hidden" style="width:100%;" onclick="resetearFormularioCompleto()">
               Cancelar y limpiar selección
@@ -573,14 +573,13 @@
   </div>
 
   <div class="card">
-    <h2>Evaluaciones Registradas / Editadas (<span id="countSesion">0</span>)</h2>
+    <h2>EVALUACIONES REGISTRADAS / EDITADAS (<span id="countSesion">0</span>)</h2>
     <div style="overflow-x:auto;">
       <table>
         <thead>
           <tr>
             <th>ID</th>
-            <th>Persona Evaluada</th>
-            <th>Puesto</th>
+            <th>Puesto Evaluado</th>
             <th>Eje A (Valor)</th>
             <th>Eje B (Riesgo)</th>
             <th>Cuadrante / Categoría</th>
@@ -588,7 +587,7 @@
           </tr>
         </thead>
         <tbody id="tablaSesionBody">
-          <tr><td colspan="7" style="text-align:center;color:#64748b;">Aún no has guardado evaluaciones en esta sesión.</td></tr>
+          <tr><td colspan="6" style="text-align:center;color:#64748b;">Aún no hay evaluaciones de puestos registradas.</td></tr>
         </tbody>
       </table>
     </div>
@@ -692,8 +691,8 @@
   const DEFAULT_SCORES = { impacto: 3, complejidad: 3, escasez: 3, reemplazo: 3, fuga: 3 };
   let scores = { ...DEFAULT_SCORES };
   let sessionData = null;
-  let personasList = [];
-  let evaluacionesExistentesMap = {};
+  let puestosList = []; // { puesto, area, idRef }
+  let evaluacionesExistentesMap = {}; // clave por puesto normalizado
   let registroEnEdicion = null;
   let historialSesion = [];
 
@@ -711,8 +710,6 @@
 
   function normalizarRegistroEvaluacion(r, estadoOperacion = "Registrado") {
     const idVal = String(r.ID || r.id || "").trim();
-    const idPerVal = String(r.ID_Persona || r.idPersona || "").trim();
-    const perVal = String(r.PersonaEvaluada || r.personaEvaluada || "").trim();
     const puestoVal = String(r.Puesto || r.puesto || "").trim();
     const ejeAVal = Number(r.EjeA ?? r.ejeA ?? 0);
     const ejeBVal = Number(r.EjeB ?? r.ejeB ?? 0);
@@ -725,10 +722,8 @@
       Area: r.Area || r.area || (sessionData ? sessionData.areaAsignada : ""),
       Evaluador: r.Evaluador || r.evaluador || (sessionData ? (sessionData.nombreJefe || sessionData.usuario) : ""),
       PuestoEvaluador: r.PuestoEvaluador || r.puestoEvaluador || (sessionData ? (sessionData.puestoJefe || "") : ""),
-      ID_Persona: idPerVal,
-      idPersona: idPerVal,
-      PersonaEvaluada: perVal,
-      personaEvaluada: perVal,
+      ID_Persona: String(r.ID_Persona || r.idPersona || "").trim(),
+      PersonaEvaluada: puestoVal,
       Puesto: puestoVal,
       puesto: puestoVal,
       Impacto: Number(r.Impacto ?? r.impacto ?? 3),
@@ -746,19 +741,16 @@
     };
   }
 
-  function buscarEvaluacionPrevia(personaObj) {
-    if (!personaObj) return null;
-    const byId = personaObj.idPersona ? evaluacionesExistentesMap["id:" + normalizarClave(personaObj.idPersona)] : null;
-    if (byId) return byId;
-    return evaluacionesExistentesMap["nom:" + normalizarClave(personaObj.nombreCompleto)] || null;
+  function buscarEvaluacionPreviaPorPuesto(puestoStr) {
+    const key = normalizarClave(puestoStr);
+    if (!key) return null;
+    return evaluacionesExistentesMap["puesto:" + key] || null;
   }
 
   function registrarEvaluacionEnMapa(reg) {
-    if (reg.idPersona) {
-      evaluacionesExistentesMap["id:" + normalizarClave(reg.idPersona)] = reg;
-    }
-    if (reg.personaEvaluada) {
-      evaluacionesExistentesMap["nom:" + normalizarClave(reg.personaEvaluada)] = reg;
+    const pKey = normalizarClave(reg.Puesto || reg.puesto);
+    if (pKey) {
+      evaluacionesExistentesMap["puesto:" + pKey] = reg;
     }
   }
 
@@ -835,28 +827,28 @@
     document.getElementById("evalPuestoJefe").value = puestoJefe;
     document.getElementById("evalArea").value = area;
 
-    await cargarPersonasYEvaluacionesPrevias();
+    await cargarPuestosYEvaluacionesPrevias();
     resetearFormularioCompleto();
   }
 
-  async function cargarPersonasYEvaluacionesPrevias() {
-    const sel = document.getElementById("selectPersona");
-    sel.innerHTML = `<option value="">Cargando personas asignadas...</option>`;
+  async function cargarPuestosYEvaluacionesPrevias() {
+    const sel = document.getElementById("selectPuesto");
+    sel.innerHTML = `<option value="">Cargando puestos asignados...</option>`;
     evaluacionesExistentesMap = {};
     historialSesion = [];
+    puestosList = [];
 
     try {
-      const respPersonas = await apiPost({ action: "obtener_personas", token: sessionData.token });
-      if (!respPersonas.ok) {
-        sel.innerHTML = `<option value="">Error al cargar lista</option>`;
-        showAlert("appAlert", respPersonas.error || "No se pudieron obtener las personas.");
+      const respData = await apiPost({ action: "obtener_personas", token: sessionData.token });
+      if (!respData.ok) {
+        sel.innerHTML = `<option value="">Error al cargar puestos</option>`;
+        showAlert("appAlert", respData.error || "No se pudieron obtener los puestos.");
         renderTablaSesion();
         return;
       }
 
-      personasList = respPersonas.personas || [];
-
-      let previasRaw = Array.isArray(respPersonas.evaluacionesPrevias) ? respPersonas.evaluacionesPrevias : [];
+      const rawItems = respData.personas || [];
+      let previasRaw = Array.isArray(respData.evaluacionesPrevias) ? respData.evaluacionesPrevias : [];
 
       if (previasRaw.length === 0 && sessionData.accesoKpi) {
         try {
@@ -871,59 +863,86 @@
         } catch (_) {}
       }
 
-      const normalizadas = previasRaw.map(r => normalizarRegistroEvaluacion(r, "Registrado"));
+      const normalizadas = previasRaw
+        .map(r => normalizarRegistroEvaluacion(r, "Registrado"))
+        .filter(r => Boolean(r.puesto));
+
       normalizadas.forEach(reg => registrarEvaluacionEnMapa(reg));
 
-      const personasAsignadasIds = new Set(personasList.map(p => normalizarClave(p.idPersona)).filter(Boolean));
-      const personasAsignadasNombres = new Set(personasList.map(p => normalizarClave(p.nombreCompleto)).filter(Boolean));
-
-      historialSesion = normalizadas.filter(reg => {
-        if (personasList.length === 0) return true;
-        const matchId = reg.idPersona && personasAsignadasIds.has(normalizarClave(reg.idPersona));
-        const matchNom = reg.personaEvaluada && personasAsignadasNombres.has(normalizarClave(reg.personaEvaluada));
-        return matchId || matchNom;
+      // Construir catálogo único de puestos (a partir de los puestos de la base + puestos ya evaluados)
+      const puestosMap = new Map();
+      rawItems.forEach(item => {
+        const pNombre = String(item.puesto || item.Puesto || "").trim();
+        if (!pNombre) return;
+        const key = normalizarClave(pNombre);
+        if (!puestosMap.has(key)) {
+          puestosMap.set(key, {
+            puesto: pNombre,
+            area: String(item.area || sessionData.areaAsignada || "").trim(),
+            idRef: String(item.idPersona || "").trim()
+          });
+        }
       });
 
-      poblarSelectorPersonas();
+      normalizadas.forEach(reg => {
+        const key = normalizarClave(reg.puesto);
+        if (!puestosMap.has(key)) {
+          puestosMap.set(key, {
+            puesto: reg.puesto,
+            area: String(reg.Area || sessionData.areaAsignada || "").trim(),
+            idRef: String(reg.ID_Persona || "").trim()
+          });
+        }
+      });
+
+      puestosList = Array.from(puestosMap.values()).sort((a, b) =>
+        a.puesto.localeCompare(b.puesto, "es", { sensitivity: "base" })
+      );
+
+      // Consolidar 1 registro por puesto en historialSesion
+      const sesionPorPuesto = new Map();
+      normalizadas.forEach(reg => {
+        sesionPorPuesto.set(normalizarClave(reg.puesto), reg);
+      });
+      historialSesion = Array.from(sesionPorPuesto.values());
+
+      poblarSelectorPuestos();
       renderTablaSesion();
     } catch (err) {
       sel.innerHTML = `<option value="">Error de conexión</option>`;
-      showAlert("appAlert", "Error al cargar personas: " + err.message);
+      showAlert("appAlert", "Error al cargar puestos: " + err.message);
       renderTablaSesion();
     }
   }
 
-  function poblarSelectorPersonas() {
-    const sel = document.getElementById("selectPersona");
-    if (personasList.length === 0) {
-      sel.innerHTML = `<option value="">No tienes personas activas asignadas en 'Personas'</option>`;
+  function poblarSelectorPuestos() {
+    const sel = document.getElementById("selectPuesto");
+    if (puestosList.length === 0) {
+      sel.innerHTML = `<option value="">No hay puestos activos asignados</option>`;
       return;
     }
 
-    sel.innerHTML = `<option value="">-- Selecciona una persona para evaluar --</option>` +
-      personasList.map((p, idx) => {
-        const yaEvaluada = Boolean(buscarEvaluacionPrevia(p));
-        const marca = yaEvaluada ? " [Ya evaluado - Editar]" : "";
-        return `<option value="${idx}">${p.nombreCompleto} (${p.puesto})${marca}</option>`;
+    sel.innerHTML = `<option value="">-- Selecciona primero el puesto a evaluar --</option>` +
+      puestosList.map((item, idx) => {
+        const yaEvaluado = Boolean(buscarEvaluacionPreviaPorPuesto(item.puesto));
+        const marca = yaEvaluado ? " [Ya evaluado - Editar]" : "";
+        return `<option value="${idx}">${item.puesto}${marca}</option>`;
       }).join("");
   }
 
   function actualizarEstadoBloqueo(habilitado, esEdicion = false) {
     const cardFactores = document.getElementById("factoresCard");
-    const puestoInput = document.getElementById("evalPuestoPersona");
     const btnGuardar = document.getElementById("btnGuardar");
     const btnCancelar = document.getElementById("btnCancelarSeleccion");
     const badgeModo = document.getElementById("badgeModoEvaluacion");
 
-    puestoInput.disabled = !habilitado;
-
     if (!habilitado) {
       cardFactores.classList.add("locked-zone");
-      badgeModo.textContent = "Bloqueado hasta elegir persona";
+      badgeModo.textContent = "Bloqueado hasta elegir puesto";
       badgeModo.className = "status-tag";
       btnGuardar.disabled = true;
       btnGuardar.className = "btn btn-primary";
-      btnGuardar.textContent = "Selecciona una persona para habilitar el guardado";
+      btnGuardar.textContent = "Selecciona un puesto para habilitar el guardado";
       btnCancelar.classList.add("hidden");
     } else {
       cardFactores.classList.remove("locked-zone");
@@ -931,15 +950,15 @@
       btnCancelar.classList.remove("hidden");
 
       if (esEdicion) {
-        badgeModo.textContent = "Modo Edición (Registro único)";
+        badgeModo.textContent = "Modo Edición (1 evaluación por puesto)";
         badgeModo.className = "status-tag updated";
         btnGuardar.className = "btn btn-warning";
-        btnGuardar.textContent = "Actualizar evaluación existente en Google Sheets";
+        btnGuardar.textContent = "Actualizar evaluación del puesto";
       } else {
-        badgeModo.textContent = "Habilitado para evaluar";
+        badgeModo.textContent = "Habilitado para evaluar puesto";
         badgeModo.className = "status-tag";
         btnGuardar.className = "btn btn-primary";
-        btnGuardar.textContent = "+ Guardar evaluación en Google Sheets";
+        btnGuardar.textContent = "+ Guardar evaluación del puesto";
       }
     }
 
@@ -948,9 +967,9 @@
     });
   }
 
-  function onSelectPersona() {
+  function onSelectPuesto() {
     hideAlert("appAlert");
-    const idx = document.getElementById("selectPersona").value;
+    const idx = document.getElementById("selectPuesto").value;
     const banner = document.getElementById("flujoBanner");
 
     if (idx === "") {
@@ -958,10 +977,11 @@
       return;
     }
 
-    const p = personasList[Number(idx)];
-    const previa = buscarEvaluacionPrevia(p);
+    const item = puestosList[Number(idx)];
+    const puestoNombre = item.puesto;
+    const previa = buscarEvaluacionPreviaPorPuesto(puestoNombre);
 
-    document.getElementById("evalPuestoPersona").value = (previa && previa.Puesto) ? previa.Puesto : (p.puesto || "");
+    document.getElementById("evalPuestoDetalle").value = puestoNombre;
 
     if (previa) {
       registroEnEdicion = {
@@ -976,12 +996,12 @@
         fuga: Number(previa.Fuga ?? previa.fuga) || 3
       };
 
-      document.getElementById("evalIdPersona").value = `${p.idPersona || ""} • Ya evaluado (${registroEnEdicion.id || "existente"})`;
+      document.getElementById("evalEstadoPuesto").value = `Ya evaluado • Editar (${registroEnEdicion.id || "existente"})`;
       banner.className = "guide-banner edit-mode";
       banner.innerHTML = `
         <span>✏️</span>
         <div>
-          <strong>Atención — Solo se permite una evaluación por persona:</strong> <strong>${p.nombreCompleto}</strong> ya cuenta con una evaluación registrada${registroEnEdicion.id ? ` (ID: <strong>${registroEnEdicion.id}</strong>)` : ""}. Se han cargado sus puntajes actuales para que puedas <strong>editarlos y actualizar el registro</strong> sin crear duplicados.
+          <strong>Atención — Solo se permite una evaluación por puesto:</strong> El puesto <strong>${puestoNombre}</strong> ya cuenta con una evaluación registrada${registroEnEdicion.id ? ` (ID: <strong>${registroEnEdicion.id}</strong>)` : ""}. Se cargaron sus puntajes actuales para <strong>editar el registro existente</strong> sin crear duplicados.
         </div>
       `;
       renderFactores();
@@ -990,12 +1010,12 @@
     } else {
       registroEnEdicion = null;
       scores = { ...DEFAULT_SCORES };
-      document.getElementById("evalIdPersona").value = `${p.idPersona || ""} • Nueva evaluación`;
+      document.getElementById("evalEstadoPuesto").value = "Puesto nuevo por evaluar";
       banner.className = "guide-banner";
       banner.innerHTML = `
         <span>✅</span>
         <div>
-          <strong>Persona seleccionada:</strong> Estás evaluando a <strong>${p.nombreCompleto}</strong>. Ajusta cada factor del 1.0 al 5.0 y revisa el diagnóstico en la matriz antes de guardar.
+          <strong>Puesto seleccionado:</strong> Estás evaluando el puesto <strong>${puestoNombre}</strong>. Asigna los puntajes del 1.0 al 5.0 y revisa el posicionamiento en la matriz antes de guardar.
         </div>
       `;
       renderFactores();
@@ -1009,18 +1029,18 @@
     registroEnEdicion = null;
     scores = { ...DEFAULT_SCORES };
 
-    const sel = document.getElementById("selectPersona");
+    const sel = document.getElementById("selectPuesto");
     if (sel.options.length > 0) sel.value = "";
 
-    document.getElementById("evalPuestoPersona").value = "";
-    document.getElementById("evalIdPersona").value = "";
+    document.getElementById("evalPuestoDetalle").value = "";
+    document.getElementById("evalEstadoPuesto").value = "";
 
     const banner = document.getElementById("flujoBanner");
     banner.className = "guide-banner warn";
     banner.innerHTML = `
       <span>⚠️</span>
       <div>
-        <strong>Paso 1 obligatorio:</strong> Selecciona primero a la <strong>Persona a Evaluar</strong> en el desplegable para habilitar los botones de puntuación. Solo se permite <strong>una evaluación por persona</strong>; si ya fue evaluada, podrás editar su registro existente sin duplicarlo.
+        <strong>Paso 1 obligatorio:</strong> Selecciona primero el <strong>Puesto a Evaluar</strong> en el filtro para habilitar los botones de puntuación. Solo se permite <strong>una evaluación por puesto</strong>; si el puesto ya fue evaluado, podrás editar su registro existente sin duplicarlo.
       </div>
     `;
 
@@ -1056,9 +1076,9 @@
   }
 
   function setScore(factorId, val) {
-    const idx = document.getElementById("selectPersona").value;
+    const idx = document.getElementById("selectPuesto").value;
     if (idx === "") {
-      showAlert("appAlert", "Debes seleccionar primero a la Persona a Evaluar antes de asignar puntajes.");
+      showAlert("appAlert", "Debes seleccionar primero el Puesto a Evaluar antes de asignar puntajes.");
       return;
     }
     scores[factorId] = val;
@@ -1122,19 +1142,14 @@
 
   async function guardarEvaluacion() {
     hideAlert("appAlert");
-    const idx = document.getElementById("selectPersona").value;
+    const idx = document.getElementById("selectPuesto").value;
     if (idx === "") {
-      showAlert("appAlert", "Advertencia: Selecciona primero a la persona a evaluar antes de guardar.");
+      showAlert("appAlert", "Advertencia: Selecciona primero el puesto a evaluar antes de guardar.");
       return;
     }
 
-    const personaObj = personasList[Number(idx)];
-    const puesto = document.getElementById("evalPuestoPersona").value.trim();
-    if (!puesto) {
-      showAlert("appAlert", "Ingresa o verifica el puesto de la persona evaluada.");
-      return;
-    }
-
+    const itemPuesto = puestosList[Number(idx)];
+    const puestoNombre = itemPuesto.puesto;
     const esEdicion = Boolean(registroEnEdicion);
     const actionToSend = esEdicion ? "actualizar_evaluacion" : "guardar_evaluacion";
     const { ejeA, ejeB, categoria } = recalcularMatriz();
@@ -1149,9 +1164,9 @@
         token: sessionData.token,
         data: {
           id: esEdicion ? registroEnEdicion.id : undefined,
-          idPersona: personaObj.idPersona,
-          personaEvaluada: personaObj.nombreCompleto,
-          puesto,
+          idPersona: itemPuesto.idRef || "",
+          personaEvaluada: puestoNombre,
+          puesto: puestoNombre,
           impacto: scores.impacto,
           complejidad: scores.complejidad,
           escasez: scores.escasez,
@@ -1173,12 +1188,12 @@
       const registroGuardado = normalizarRegistroEvaluacion({
         ID: idFinal,
         FechaHora: resp.fechaHora || new Date().toISOString().slice(0, 19).replace("T", " "),
-        Area: resp.area || sessionData.areaAsignada,
+        Area: resp.area || itemPuesto.area || sessionData.areaAsignada,
         Evaluador: resp.evaluador || sessionData.nombreJefe || sessionData.usuario,
         PuestoEvaluador: resp.puestoEvaluador || sessionData.puestoJefe || "",
-        ID_Persona: personaObj.idPersona,
-        PersonaEvaluada: personaObj.nombreCompleto,
-        Puesto: puesto,
+        ID_Persona: itemPuesto.idRef || "",
+        PersonaEvaluada: puestoNombre,
+        Puesto: puestoNombre,
         Impacto: scores.impacto,
         Complejidad: scores.complejidad,
         Escasez: scores.escasez,
@@ -1190,12 +1205,11 @@
       }, esEdicion ? "Actualizado" : "Registrado");
 
       registrarEvaluacionEnMapa(registroGuardado);
-      poblarSelectorPersonas();
+      poblarSelectorPuestos();
 
       const existingIdx = historialSesion.findIndex(item =>
         (item.id && idFinal && item.id === idFinal) ||
-        (item.idPersona && personaObj.idPersona && normalizarClave(item.idPersona) === normalizarClave(personaObj.idPersona)) ||
-        (normalizarClave(item.personaEvaluada) === normalizarClave(personaObj.nombreCompleto))
+        (normalizarClave(item.puesto) === normalizarClave(puestoNombre))
       );
 
       if (existingIdx >= 0) {
@@ -1207,8 +1221,8 @@
       renderTablaSesion();
 
       const mensajeExito = esEdicion
-        ? `Evaluación actualizada correctamente (ID: ${idFinal}) para ${personaObj.nombreCompleto}. El formulario se ha reiniciado.`
-        : `Evaluación guardada correctamente (ID: ${idFinal}) para ${personaObj.nombreCompleto}. El formulario se ha reiniciado.`;
+        ? `Evaluación actualizada correctamente (ID: ${idFinal}) para el puesto "${puestoNombre}". El formulario se ha reiniciado.`
+        : `Evaluación guardada correctamente (ID: ${idFinal}) para el puesto "${puestoNombre}". El formulario se ha reiniciado.`;
 
       resetearFormularioCompleto(false);
       showAlert("appAlert", mensajeExito, false);
@@ -1222,15 +1236,14 @@
     document.getElementById("countSesion").textContent = historialSesion.length;
     const tbody = document.getElementById("tablaSesionBody");
     if (historialSesion.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;">Aún no has guardado evaluaciones en esta sesión.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">Aún no hay evaluaciones de puestos registradas.</td></tr>`;
       return;
     }
 
     tbody.innerHTML = historialSesion.map(r => `
       <tr>
         <td><strong>${r.id}</strong></td>
-        <td>${r.personaEvaluada}</td>
-        <td>${r.puesto}</td>
+        <td><strong>${r.puesto}</strong></td>
         <td>${Number(r.ejeA).toFixed(2)}</td>
         <td>${Number(r.ejeB).toFixed(2)}</td>
         <td><strong>${r.categoria}</strong></td>
@@ -1244,18 +1257,18 @@
       showAlert("appAlert", "No hay evaluaciones registradas para exportar.");
       return;
     }
-    const headers = ["ID","FechaHora","Area","Evaluador","PuestoEvaluador","ID_Persona","PersonaEvaluada","Puesto","Impacto","Complejidad","Escasez","Reemplazo","Fuga","EjeA","EjeB","Categoria","Estado"];
+    const headers = ["ID","FechaHora","Area","Evaluador","PuestoEvaluador","PuestoEvaluado","Impacto","Complejidad","Escasez","Reemplazo","Fuga","EjeA","EjeB","Categoria","Estado"];
     const rows = historialSesion.map(r => [
-      r.id, r.FechaHora, r.Area, r.Evaluador, r.PuestoEvaluador, r.idPersona,
-      r.personaEvaluada, r.puesto, r.Impacto, r.Complejidad, r.Escasez,
-      r.Reemplazo, r.Fuga, r.ejeA, r.ejeB, r.categoria, r.estadoOperacion
+      r.id, r.FechaHora, r.Area, r.Evaluador, r.PuestoEvaluador, r.puesto,
+      r.Impacto, r.Complejidad, r.Escasez, r.Reemplazo, r.Fuga,
+      r.ejeA, r.ejeB, r.categoria, r.estadoOperacion
     ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
 
     const csv = "\uFEFF" + headers.join(",") + "\n" + rows.join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `Evaluaciones_${sessionData.areaAsignada.replace(/\s+/g, "_")}.csv`;
+    a.download = `Evaluaciones_Puestos_${sessionData.areaAsignada.replace(/\s+/g, "_")}.csv`;
     a.click();
   }
 
@@ -1263,6 +1276,7 @@
     sessionData = null;
     historialSesion = [];
     evaluacionesExistentesMap = {};
+    puestosList = [];
     resetearFormularioCompleto();
     document.getElementById("appView").classList.add("hidden");
     document.getElementById("headerUserBox").classList.add("hidden");
