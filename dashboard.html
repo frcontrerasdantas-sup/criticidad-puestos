@@ -251,8 +251,8 @@
         </select>
       </div>
       <div>
-        <label for="filtroBuscar">Buscar Persona, Puesto o Jefe</label>
-        <input type="text" id="filtroBuscar" placeholder="Escribe para filtrar..." oninput="aplicarFiltros()" />
+        <label for="filtroBuscar">Buscar Puesto o Jefe Evaluador</label>
+        <input type="text" id="filtroBuscar" placeholder="Ej. Analista, Jefe, Gerente..." oninput="aplicarFiltros()" />
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-accent" onclick="cargarDatosDashboard()">Actualizar Datos</button>
@@ -263,7 +263,7 @@
 
   <div class="kpi-grid">
     <div class="kpi-card">
-      <span>Total Evaluaciones</span>
+      <span>Total Puestos Evaluados</span>
       <strong id="kpiTotal">0</strong>
       <small id="kpiAreasCount">0 áreas reportando</small>
     </div>
@@ -291,7 +291,7 @@
 
   <div class="grid-charts">
     <div class="card">
-      <h2>Mapa de Dispersión (Matriz 2&times;2)</h2>
+      <h2>Mapa de Dispersión de Puestos (Matriz 2&times;2)</h2>
       <svg id="matrizDashboardSvg" viewBox="0 0 360 320" style="width:100%;max-width:420px;display:block;margin:0 auto;">
         <rect x="50" y="20" width="175" height="105" fill="#eef2ff" stroke="#cbd5e1" />
         <rect x="225" y="20" width="105" height="105" fill="#fdf2f2" stroke="#cbd5e1" />
@@ -320,7 +320,7 @@
   </div>
 
   <div class="card">
-    <h2>Detalle Consolidado de Evaluaciones (<span id="tablaCount">0</span>)</h2>
+    <h2>Detalle Consolidado de Puestos Evaluados (<span id="tablaCount">0</span>)</h2>
     <div style="overflow-x:auto;max-height:460px;">
       <table>
         <thead>
@@ -328,7 +328,6 @@
             <th>Fecha</th>
             <th>Área</th>
             <th>Jefe Evaluador</th>
-            <th>Persona Evaluada</th>
             <th>Puesto Evaluado</th>
             <th>Eje A</th>
             <th>Eje B</th>
@@ -493,7 +492,7 @@
       if (fArea !== "TODAS" && String(r.Area).trim() !== fArea) return false;
       if (fCat !== "TODAS" && String(r.Categoria).trim() !== fCat) return false;
       if (fText) {
-        const blob = `${r.PersonaEvaluada || ""} ${r.Puesto || ""} ${r.Evaluador || ""} ${r.Area || ""}`.toLowerCase();
+        const blob = `${r.Puesto || ""} ${r.Evaluador || ""} ${r.Area || ""}`.toLowerCase();
         if (!blob.includes(fText)) return false;
       }
       return true;
@@ -516,7 +515,7 @@
     const pct = n => total ? ((n / total) * 100).toFixed(1) + "%" : "0%";
 
     document.getElementById("kpiTotal").textContent = total;
-    document.getElementById("kpiAreasCount").textContent = `${areasUnicas} área(s) con registros`;
+    document.getElementById("kpiAreasCount").textContent = `${areasUnicas} área(s) reportando`;
     document.getElementById("kpiCriticos").textContent = crit;
     document.getElementById("kpiCriticosPct").textContent = `${pct(crit)} del total`;
     document.getElementById("kpiEstrategicos").textContent = est;
@@ -552,7 +551,7 @@
       circle.setAttribute("stroke-width", "1.5");
 
       const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
-      title.textContent = `${r.PersonaEvaluada || ""} - ${r.Puesto} (${r.Area}) | A:${ejeA.toFixed(2)}, B:${ejeB.toFixed(2)}`;
+      title.textContent = `${r.Puesto || "-"} (${r.Area || ""}) | A:${ejeA.toFixed(2)}, B:${ejeB.toFixed(2)}`;
       circle.appendChild(title);
       group.appendChild(circle);
     });
@@ -602,7 +601,7 @@
     const tbody = document.getElementById("tablaDetalleBody");
 
     if (filteredRegistros.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b;">No hay registros que coincidan con los filtros seleccionados.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;">No hay registros que coincidan con los filtros seleccionados.</td></tr>`;
       return;
     }
 
@@ -618,8 +617,7 @@
           <td>${r.FechaHora || ""}</td>
           <td>${r.Area || ""}</td>
           <td>${r.Evaluador || ""}</td>
-          <td><strong>${r.PersonaEvaluada || "-"}</strong></td>
-          <td>${r.Puesto || ""}</td>
+          <td><strong>${r.Puesto || "-"}</strong></td>
           <td>${Number(r.EjeA || 0).toFixed(2)}</td>
           <td>${Number(r.EjeB || 0).toFixed(2)}</td>
           <td><span class="badge ${badgeClass}">${r.Categoria || ""}</span></td>
@@ -630,8 +628,12 @@
 
   function exportarCSVFiltrado() {
     if (filteredRegistros.length === 0) return;
-    const headers = ["ID","FechaHora","Usuario","Area","Evaluador","PuestoEvaluador","ID_Persona","PersonaEvaluada","Puesto","Impacto","Complejidad","Escasez","Reemplazo","Fuga","EjeA","EjeB","Categoria"];
-    const rows = filteredRegistros.map(r => headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","));
+    const headers = ["ID","FechaHora","Usuario","Area","Evaluador","PuestoEvaluador","PuestoEvaluado","Impacto","Complejidad","Escasez","Reemplazo","Fuga","EjeA","EjeB","Categoria"];
+    const rows = filteredRegistros.map(r => [
+      r.ID, r.FechaHora, r.Usuario, r.Area, r.Evaluador, r.PuestoEvaluador,
+      r.Puesto, r.Impacto, r.Complejidad, r.Escasez, r.Reemplazo, r.Fuga,
+      r.EjeA, r.EjeB, r.Categoria
+    ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
     const csv = "\uFEFF" + headers.join(",") + "\n" + rows.join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
