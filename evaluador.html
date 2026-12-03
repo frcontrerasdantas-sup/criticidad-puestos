@@ -11,7 +11,7 @@
       --primary: #0f5c2e;
       --primary-light: #197a40;
       --accent: #ca8a04;
-      --gold: #facc15;
+      --gold: #ffd21e;
       --border: #d5e2d9;
       --text: #16241b;
       --muted: #556b5d;
@@ -233,8 +233,14 @@
     .btn:hover:not(:disabled) { opacity: 0.95; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-login-orange { background: #d97706; color: #fff; }
-    .btn-login-orange:hover:not(:disabled) { background: #b45309; }
+    .btn-login-orange {
+      background: #ffd21e;
+      color: #0f5c2e;
+    }
+    .btn-login-orange:hover:not(:disabled) {
+      background: #eab308;
+      color: #0b4622;
+    }
     .btn-warning { background: #b45309; color: #fff; }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
     .btn-danger-sm {
