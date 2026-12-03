@@ -228,11 +228,13 @@
       font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
-      transition: opacity 0.15s;
+      transition: opacity 0.15s, background-color 0.15s;
     }
-    .btn:hover:not(:disabled) { opacity: 0.93; }
+    .btn:hover:not(:disabled) { opacity: 0.95; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
+    .btn-login-orange { background: #d97706; color: #fff; }
+    .btn-login-orange:hover:not(:disabled) { background: #b45309; }
     .btn-warning { background: #b45309; color: #fff; }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
     .btn-danger-sm {
@@ -403,13 +405,13 @@
     </div>
     <div class="form-group">
       <label for="loginUser">Usuario</label>
-      <input type="text" id="loginUser" placeholder="Ej. jefe.rrhh" autocomplete="username" />
+      <input type="text" id="loginUser" placeholder="Ej. usuario.area" autocomplete="username" />
     </div>
     <div class="form-group">
       <label for="loginPass">Contraseña</label>
       <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" />
     </div>
-    <button id="btnLogin" class="btn btn-primary" style="width:100%;" onclick="handleLogin()">Ingresar al Evaluador</button>
+    <button id="btnLogin" class="btn btn-login-orange" style="width:100%;" onclick="handleLogin()">Ingresar al Evaluador</button>
   </div>
 </div>
 
@@ -691,8 +693,8 @@
   const DEFAULT_SCORES = { impacto: 3, complejidad: 3, escasez: 3, reemplazo: 3, fuga: 3 };
   let scores = { ...DEFAULT_SCORES };
   let sessionData = null;
-  let puestosList = []; // { puesto, area, idRef }
-  let evaluacionesExistentesMap = {}; // clave por puesto normalizado
+  let puestosList = [];
+  let evaluacionesExistentesMap = {};
   let registroEnEdicion = null;
   let historialSesion = [];
 
@@ -869,7 +871,6 @@
 
       normalizadas.forEach(reg => registrarEvaluacionEnMapa(reg));
 
-      // Construir catálogo único de puestos (a partir de los puestos de la base + puestos ya evaluados)
       const puestosMap = new Map();
       rawItems.forEach(item => {
         const pNombre = String(item.puesto || item.Puesto || "").trim();
@@ -899,7 +900,6 @@
         a.puesto.localeCompare(b.puesto, "es", { sensitivity: "base" })
       );
 
-      // Consolidar 1 registro por puesto en historialSesion
       const sesionPorPuesto = new Map();
       normalizadas.forEach(reg => {
         sesionPorPuesto.set(normalizarClave(reg.puesto), reg);
